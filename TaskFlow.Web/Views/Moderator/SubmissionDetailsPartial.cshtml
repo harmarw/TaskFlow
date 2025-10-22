@@ -1,0 +1,28 @@
+@model TaskFlow.Web.Models.TaskItem
+
+<h5>Task: @Model.Title</h5>
+<p><strong>Project:</strong> @Model.Project?.Name</p>
+<p><strong>Submitted By:</strong> @Model.SubmittedBy?.FullName</p>
+<p><strong>Description:</strong></p>
+<p>@Model.SubmissionDescription</p>
+
+@if (!string.IsNullOrEmpty(Model.GithubLink))
+{
+    <p><strong>GitHub Repository:</strong> <a href="@Model.GithubLink" target="_blank">@Model.GithubLink</a></p>
+}
+
+@if (Model.SubmissionFiles != null && Model.SubmissionFiles.Any())
+{
+    <p><strong>Files:</strong></p>
+    <ul>
+        @foreach (var file in Model.SubmissionFiles)
+        {
+            <li><a href="@Url.Content("~/submissions/" + Model.Id + "/" + file.FileName)" target="_blank">@file.FileName</a>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p><em>No files uploaded.</em></p>
+}

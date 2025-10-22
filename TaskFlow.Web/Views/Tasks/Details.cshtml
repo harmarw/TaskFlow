@@ -1,0 +1,110 @@
+@model TaskFlow.Web.Models.TaskItem
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<TaskFlow.Web.Models.AppUser> UserManager
+
+<div class="container my-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="card-title mb-3">@Model.Title</h2>
+
+            <div class="mb-2">
+                <span class="badge bg-primary">@Model.Status</span>
+                @if (!string.IsNullOrWhiteSpace(Model.AssignedToId))
+                {
+                    <span class="badge bg-info text-dark">Assigned</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Unassigned</span>
+                }
+            </div>
+
+            <p class="break-word"><strong>Description:</strong> @Model.Description</p>
+            <p><strong>Created At:</strong> @Model.CreatedAt.ToString("g")</p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ReferenceLink))
+            {
+                <p>
+                    <strong>Reference Link:</strong>
+                    <a href="@Model.ReferenceLink" target="_blank" rel="noopener noreferrer">@Model.ReferenceLink</a>
+                </p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AttachmentPath))
+            {
+                <p>
+                    <strong>Attached File:</strong>
+                    <a href="~/uploads/@System.IO.Path.GetFileName(Model.AttachmentPath)" download>Download</a>
+                </p>
+            }
+
+            @if (Model.Status == "Implemented")
+            {
+                <p><strong>Implemented By:</strong> @(Model.SubmittedBy?.FullName ?? "Unknown")</p>
+            }
+        </div>
+    </div>
+
+    @if (Model.Project != null)
+    {
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h4 class="card-title">Project Details</h4>
+                <p class="break-word"><strong>Project Name:</strong> @Model.Project.Name</p>
+                <p class="break-word"><strong>Description:</strong> @Model.Project.Description</p>
+            </div>
+        </div>
+    }
+
+    @if (User.Identity?.IsAuthenticated ?? false)
+    {
+        var currentUserId = UserManager.GetUserId(User);
+        bool canSubmit = (Model.AssignedToId == null || Model.AssignedToId == currentUserId)
+        && Model.Status != "Submitted"
+        && Model.Status != "Implemented";
+
+        @if (canSubmit && User.IsInRole("User"))
+        {
+            <a class="btn btn-primary mt-3 @(Model.Status == "Submitted" ? "disabled" : "")" asp-controller="Tasks"
+                asp-action="Submit" asp-route-id="@Model.Id">
+                Submit Assignment
+            </a>
+        }
+    }
+</div>
+
+<style>
+    .break-word {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    .card {
+        border-radius: 12px;
+        transition: all 0.25s ease-in-out;
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-title {
+        font-weight: 600;
+    }
+
+    a {
+        color: #0d6efd;
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+    .badge {
+        font-size: 0.85rem;
+        margin-right: 5px;
+    }
+</style>

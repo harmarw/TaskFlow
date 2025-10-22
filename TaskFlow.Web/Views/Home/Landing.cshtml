@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Welcome to TaskFlow";
+}
+
+<section class="hero-banner text-center text-white py-5 mb-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">
+            Welcome to <strong>TaskFlow</strong>
+        </h1>
+        <p class="lead mb-4 text-light">
+            A place to manage tasks and submissions efficiently.
+        </p>
+
+        <div class="mt-4">
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-light btn-lg me-2">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+            </a>
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-person-plus"></i> Register
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="container text-center mb-5">
+    <div class="row justify-content-center g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100 p-3">
+                <i class="bi bi-clipboard-check display-4 text-primary"></i>
+                <h5 class="card-title mt-3">Organize Tasks</h5>
+                <p class="card-text text-muted small">
+                    Create, assign, and manage tasks for your projects efficiently.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100 p-3">
+                <i class="bi bi-journal-check display-4 text-success"></i>
+                <h5 class="card-title mt-3">Track Submissions</h5>
+                <p class="card-text text-muted small">
+                    Monitor your submissions, check statuses, and review feedback from moderators.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100 p-3">
+                <i class="bi bi-bar-chart-line display-4 text-info"></i>
+                <h5 class="card-title mt-3">Monitor Progress</h5>
+                <p class="card-text text-muted small">
+                    Keep an eye on task completion, project health, and overall workflow.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .hero-banner {
+        background: linear-gradient(135deg, #007bff, #6610f2);
+        background-size: cover;
+        background-position: center;
+        border-radius: 0 0 40px 40px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero-banner h1,
+    .hero-banner p {
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .card i {
+        transition: transform 0.25s ease-in-out;
+    }
+
+    .card:hover i {
+        transform: scale(1.2);
+    }
+
+    .card {
+        border-radius: 16px;
+        transition: all 0.25s ease-in-out;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+    }
+</style>
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">

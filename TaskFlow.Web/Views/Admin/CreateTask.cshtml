@@ -1,0 +1,191 @@
+@model TaskFlow.Web.Models.TaskItem
+@using TaskFlow.Web.Models
+@inject TaskFlow.Web.Data.AppDbContext Db
+@inject Microsoft.AspNetCore.Identity.UserManager<TaskFlow.Web.Models.AppUser> UserManager
+
+@{
+    ViewData["Title"] = "Create Task";
+
+    var allUsers = Db.Users.ToList();
+    var users = new List<AppUser>();
+    foreach (var user in allUsers)
+    {
+        var roles = await UserManager.GetRolesAsync(user);
+        if (roles.Contains("User")) users.Add(user);
+    }
+
+    var projects = Db.Projects.ToList();
+}
+
+<section class="hero-banner text-center text-white py-5 mb-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3"><i class="bi bi-plus-circle me-2"></i>Create New Task</h1>
+        <p class="lead mb-4 text-light">
+            Fill in the details to create a task and assign it to a valid user.
+        </p>
+        <i class="bi bi-pencil-square display-1 text-light"></i>
+    </div>
+</section>
+
+<div class="container">
+    <div class="card shadow-lg p-4 border-0 mx-auto" style="max-width: 700px;">
+        <form asp-action="CreateTask" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label fw-bold">Task Title</label>
+                <input asp-for="Title" class="form-control form-control-lg" placeholder="Enter task title" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-bold">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4"
+                    placeholder="Describe the task"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AssignedToId" class="form-label fw-bold">Assign To</label>
+                <select asp-for="AssignedToId" class="form-select">
+                    <option value="">-- Select User --</option>
+                    @foreach (var user in users)
+                    {
+                        <option value="@user.Id">@user.FullName (@user.Email)</option>
+                    }
+                </select>
+                <small class="text-muted">Only users can be assigned.</small>
+                <span asp-validation-for="AssignedToId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProjectId" class="form-label fw-bold">Project</label>
+                <div class="input-group">
+                    <select asp-for="ProjectId" class="form-select" id="projectSelect">
+                        <option value="">-- Select Project --</option>
+                        @foreach (var project in projects)
+                        {
+                            <option value="@project.Id">@project.Name</option>
+                        }
+                    </select>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                        data-bs-target="#createProjectModal">
+                        New Project
+                    </button>
+                </div>
+                <span asp-validation-for="ProjectId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label for="ReferenceLink" class="form-label fw-bold">Reference Link (optional)</label>
+                <input type="url" class="form-control" id="ReferenceLink" name="ReferenceLink"
+                    placeholder="https://github.com/your-repo" />
+            </div>
+
+            <div class="mb-3">
+                <label for="Attachment" class="form-label fw-bold">Attach File (optional)</label>
+                <input type="file" class="form-control" id="Attachment" name="Attachment" />
+                <small class="text-muted">Accepted formats: PDF, DOCX, PNG, JPG, ZIP, etc.</small>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-lg w-100">
+                <i class="bi bi-plus-circle me-2"></i>Create Task
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="createProjectModal" tabindex="-1" aria-labelledby="createProjectModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="createProjectModalLabel">Create New Project</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createProjectForm" method="post">
+                    <div class="mb-3">
+                        <label for="Name" class="form-label fw-bold">Project Name</label>
+                        <input type="text" name="Name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="Description" class="form-label fw-bold">Description</label>
+                        <textarea name="Description" class="form-control"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Project</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById("createProjectForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const response = await fetch("/Admin/CreateProject", {
+                method: "POST",
+                body: formData
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                const select = document.getElementById("projectSelect");
+                const option = document.createElement("option");
+                option.value = result.id;
+                option.text = result.name;
+                select.appendChild(option);
+                select.value = result.id;
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById("createProjectModal"));
+                modal.hide();
+            } else {
+                alert("Failed to create project. Please check input fields.");
+            }
+        });
+    </script>
+}
+
+<style>
+    .hero-banner {
+        background: linear-gradient(135deg, #007bff, #6610f2);
+        border-radius: 0 0 40px 40px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        padding: 50px 0;
+        color: #fff;
+    }
+
+    .hero-banner h1,
+    .hero-banner p {
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .card {
+        border-radius: 16px;
+        transition: all 0.25s ease-in-out;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    label {
+        font-weight: 500;
+    }
+
+    .form-label {
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-lg i {
+        vertical-align: middle;
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">

@@ -1,0 +1,148 @@
+@model IEnumerable<TaskFlow.Web.Models.TaskItem>
+@{
+    ViewData["Title"] = "Review Submissions";
+}
+
+<h2 class="mb-4 text-center">Review Submitted Tasks</h2>
+
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-bordered table-hover align-middle bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>Title</th>
+                <th>Submitted By</th>
+                <th>Project</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var task in Model)
+            {
+                <tr id="task-@task.Id">
+                    <td>@task.Title</td>
+                    <td>@task.SubmittedBy?.FullName</td>
+                    <td>@task.Project?.Name</td>
+                    <td class="text-truncate" style="max-width:200px;" title="@task.Description">
+                        @task.SubmissionDescription</td>
+                    <td>
+                        <button class="btn btn-info btn-sm me-1" onclick="openViewModal(@task.Id)">
+                            <i class="bi bi-eye"></i> View
+                        </button>
+                        <button class="btn btn-success btn-sm me-1" onclick="reviewTask(@task.Id, 'Accept')">
+                            <i class="bi bi-check-circle"></i> Accept
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="openRejectModal(@task.Id)">
+                            <i class="bi bi-x-circle"></i> Reject
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Submission Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewModalBody">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Reject Task</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <textarea id="rejectComment" class="form-control" placeholder="Write reason for rejection..."
+                    rows="3"></textarea>
+                <input type="hidden" id="rejectTaskId" />
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-danger" onclick="submitRejection()">
+                    <i class="bi bi-x-circle"></i> Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function reviewTask(id, actionType, comment = "") {
+            fetch('/Moderator/Review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ id, actionType, comment })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById(`task-${id}`).remove();
+                    }
+                });
+        }
+
+        function openRejectModal(id) {
+            document.getElementById("rejectTaskId").value = id;
+            new bootstrap.Modal(document.getElementById("rejectModal")).show();
+        }
+
+        function submitRejection() {
+            const id = document.getElementById("rejectTaskId").value;
+            const comment = document.getElementById("rejectComment").value;
+            reviewTask(id, 'Reject', comment);
+            bootstrap.Modal.getInstance(document.getElementById("rejectModal")).hide();
+        }
+
+        function openViewModal(taskId) {
+            fetch(`/Moderator/SubmissionDetails/${taskId}`)
+                .then(res => res.text())
+                .then(html => {
+                    document.getElementById('viewModalBody').innerHTML = html;
+                    new bootstrap.Modal(document.getElementById('viewModal')).show();
+                });
+        }
+    </script>
+}
+
+<style>
+    .table-responsive {
+        overflow-x: auto;
+        border-radius: 12px;
+        border: 1px solid #dee2e6;
+    }
+
+    table thead th {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    table tbody td {
+        vertical-align: middle;
+    }
+
+    .btn i {
+        margin-right: 4px;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f1f5f9;
+    }
+
+    .modal-content {
+        border-radius: 12px;
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
